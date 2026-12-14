@@ -1,28 +1,29 @@
 # Organizational Context Modeling
 
-How do information, authority, and incentives shape what an organization does next?
+Build and test models of decisions within and across organizations. Start with an observable action, specify who knows and controls what, then simulate only the choices that require judgment.
 
-- [Dynamic skill](skills/org-context-dynamics/SKILL.md) for multi-step decisions and governance experiments.
-- [Original Chinese skill](skills/org-context-modeling/SKILL.md) for a single decision. Use it separately as a baseline.
+## Install
 
-## Use
+Set the source to `GitHub-Again/org-context-modeling`, directory `skills`, and select **org-context-modeling**. For a local install copy the entire [skill directory](skills/org-context-modeling), including references and scripts. The evaluator needs Python 3.9+ and no extra packages.
 
-Set the skill source to `GitHub-Again/org-context-modeling` and the directory to `skills`. Select `org-context-dynamics`. This is a design skill. In AgentSociety, the simulation code must still implement event handling and pass each role its own decision input.
+Use the [main skill](skills/org-context-modeling/SKILL.md) once during design. A simulation runtime such as AgentSociety still needs to implement the rules and pass each actor its own input. Keep reference documents out of actor calls. Use code for deterministic events and at most one model call per discretionary decision.
 
-> /org-context-dynamics Simulate a committee vote. A votes yes in round 1. B votes no in round 3. Votes arrive immediately. Compare unanimity with a rule that one yes is sufficient. Close the case as soon as the result is determined. Show the state at each round and identify any discretionary decisions.
+## Example
 
-Unanimity yields a rejection in round 3. One yes yields approval in round 1. The votes are given, so aggregation needs no model calls. Letting the secretary decide whether to seek outside advice while waiting introduces a discretionary choice.
+> /org-context-modeling Compare a committee requiring two yes votes with one requiring a single yes. A votes yes at step 1. B votes no at step 3. Votes arrive immediately. Close each case when the result is determined. Show only state changes and decision calls.
 
-## Keep inference small
+The first rule yields rejection at step 3. The second yields approval at step 1. No vote needs to be generated. To study discretion, let the secretary choose whether to seek clarification while waiting.
 
-Read the skill once during design. For each live choice, send only the actor's goal, event, relevant facts, constraints, and options. Keep history in the environment. Log calls and tokens separately for setup and decisions.
+## Modules
 
-## Evaluate
+| Load when needed | Question |
+|---|---|
+| [Context](skills/org-context-modeling/references/context.md) | What evidence can the actor use now? |
+| [Structure](skills/org-context-modeling/references/structure.md) | How do local choices become binding decisions? |
+| [Memory](skills/org-context-modeling/references/memory.md) | What persists after a handover or feedback? |
+| [Coordination](skills/org-context-modeling/references/coordination.md) | What creates delay or triggers escalation? |
+| [Validation](skills/org-context-modeling/references/validation.md) | Do distributions, relationships and actions match? |
 
-Change one mechanism at a time. To compare methods, match language, evidence, model, and budget. Hold out whole organizations or later periods. Score action and recipient jointly, then check routing and delay. Separate proposed actions from enforced outcomes. Synthetic cases test logic. Real records are needed to assess predictive accuracy.
+[Evaluate CSV traces](skills/org-context-modeling/scripts/evaluate.py) locally. The [worked example](skills/org-context-modeling/references/validation.md) shows how a perfect distributional match can hide two wrong decisions. Test fidelity, validity, robustness and consistency separately. Never use evaluation labels when constructing actor contexts.
 
-## Foundations
-
-[Galbraith](https://doi.org/10.1287/inte.4.3.28) on information processing, [Sah and Stiglitz](https://www.nber.org/papers/w1334) on decision structures, [Zhen et al.](https://aclanthology.org/2026.findings-emnlp.1306/) on context sampling, and [Qin et al.](https://digitalcommons.mtu.edu/michigantech-p2/2725/) on evaluation.
-
-[Original guide and low-data protocol](https://github.com/GitHub-Again/org-context-modeling/tree/1d002dbad13e1140bed4f6e23e58d30d6d51be23)
+For comparisons, retain the [compact dynamic skill](skills/org-context-dynamics/SKILL.md) or [original single-decision baseline](https://github.com/GitHub-Again/org-context-modeling/tree/1d002dbad13e1140bed4f6e23e58d30d6d51be23/skills/org-context-modeling). Match language, evidence, model and budget before attributing differences to architecture.
