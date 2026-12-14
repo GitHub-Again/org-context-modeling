@@ -1,36 +1,28 @@
 ---
 name: org-context-modeling
-description: 为组织行为仿真构建决策情境。适用于从合同、访谈、匿名 ODD 或项目记录生成组织 Agent 的决策输入，或按给定情境模拟一次组织行动。可用于 AgentSociety 中的项目治理和跨组织协作研究。
+description: Design, simulate, or evaluate organizational decisions from rules, observations, and sparse records. Use for role-specific context, information flow, decision rights, learning, coordination, and Context Modeling benchmarks.
 ---
 
-# 组织情境建模
+# Organizational Context Modeling
 
-一次只处理一个组织在一个时点的决定。建模时交付可直接传给决策模型的情境卡。仅在要求模拟时生成行动，标明为合成记录。多个参与方各用自己的卡。
+Work at the smallest level that can change the observed decision. Keep the study hypothesis and held-out outcomes outside the actor's view. Use one of these entry points.
 
-## 1. 定位决定
+| Task | Read only what applies |
+|---|---|
+| Build decision inputs | [Context](references/context.md) |
+| Define authority or combine judgments | [Structure](references/structure.md) |
+| Carry state across events | [Memory](references/memory.md) |
+| Schedule interacting roles | [Coordination](references/coordination.md) |
+| Score traces | [Validation](references/validation.md) and [local evaluator](scripts/evaluate.py) |
 
-明确谁在何时遇到什么任务或异常，谁等待其答复，观察哪一步行动。默认把企业看作一个主体。仅当内部意见、审批或否决会改变对外行动时，才展开对应角色或流程。项目通常提供关系和规则。
+## Run lean
 
-## 2. 先构建情境
+1. Define the target action, unit, time, and plausible alternative mechanism. Distinguish evidence, assumptions, and unknowns. Freeze inputs before generating choices.
+2. Use rules for deterministic work. Activate only affected actors. For each discretionary decision use at most one fresh model call with the compact input below. Keep this manual, private records, and full history out of the prompt.
+3. Log the proposal before enforcement. Deliver only confirmed changes to their recipients. Stop at resolution, the stated budget, or no remaining events. Report pending cases.
 
-仅保留能改变本次选择的内容，用来源编号区分明文规定、既往做法与研究假设。给决策模型的卡只含该主体当时可见的信息，不放其他方私有信息、未来记录、研究预期或留出答案。
+Actor input — role and local goal | trigger | visible evidence IDs with facts | constraints | feasible options and tradeoffs
 
-- **任务与依赖**　触发事件、期限、所需输入和待答复对象。
-- **权责与程序**　谁可提议、批准、否决或接收上报，什么条件触发转交。
-- **目标与后果**　谁受益、谁付费、谁承担延误或返工风险。
-- **状态与反馈**　当时可用资源、已收到的消息及仍有效的承诺。
+Actor output — action | recipient | evidence IDs
 
-缺少关键条件时，有独立证据才按条件分布抽样并保留关联。否则并列少量有意义的假设情景，不赋予现实频率。固定卡片后再生成决定。正式盲测用独立调用，只传卡、任务和选项，不传建卡对话。
-
-## 3. 分开选择与执行
-
-由程序处理确定的计算与执行条件。把仍有裁量的选项交给模型，例如先补询还是立即转交。不要自行假设组织追求利润最大化或必然合规。区分合同义务与系统硬限制，保留越权尝试。唯一结果已由程序决定时标记“规则决定”，不计入模型预测成绩。
-
-模拟时每个情景输出一行，沿用用户格式或用下表。只给简短证据编号。执行回执缺失则记“待确认”。下轮只传递实际送达的消息和已执行的变化。
-
-| 情景 | 主体 | 提议行动 | 接收方 | 依据 | 执行结果 |
-|---|---|---|---|---|---|
-
-## 4. 按需检验
-
-评测时先封存预测，再用留出记录核对提议行动和转交对象，单列越权尝试和执行结果。另改一项授权或信息条件检查响应。无真实记录时只报告规则检查和情景差异，不宣称预测准确。
+Return the model design or decision card unless simulation was requested. Label simulated records as synthetic. In a benchmark seal predictions before scoring. Never claim empirical accuracy from a synthetic test.
