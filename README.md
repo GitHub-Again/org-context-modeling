@@ -1,30 +1,28 @@
-# 组织情境建模 · Organizational Context Modeling
+# Organizational Context Modeling
 
-在缺少组织行为记录时，合同、授权和任务依赖能帮助模型预测多少真实行动？用这个 Skill 把组织资料整理成决策输入，让模型只处理仍有裁量的选择。
+How do information, authority, and incentives shape what an organization does next?
 
-## 使用
+- [Dynamic skill](skills/org-context-dynamics/SKILL.md) for multi-step decisions and governance experiments.
+- [Original Chinese skill](skills/org-context-modeling/SKILL.md) for a single decision. Use it separately as a baseline.
 
-技能只有一个 [SKILL.md](skills/org-context-modeling/SKILL.md)，不依赖脚本或特定模型。在技能市场添加来源 `GitHub-Again/org-context-modeling`，技能目录填 `skills`。也可以按 [Claude Code 文档](https://code.claude.com/docs/en/skills)将 `skills/org-context-modeling` 复制到项目的 `.claude/skills/` 下。
+## Use
 
-在 AgentSociety 中，可由 Claude Code 读取它并构建组织决策输入。实际仿真须由运行代码将每张卡交给对应主体的决策模型，并另行处理执行与回执。安装技能本身不会让主体自动调用 LLM。
+Set the skill source to `GitHub-Again/org-context-modeling` and the directory to `skills`. Select `org-context-dynamics`. This is a design skill. In AgentSociety, the simulation code must still implement event handling and pass each role its own decision input.
 
-复制下面这段即可试用。材料是虚构的。
+> /org-context-dynamics Simulate a committee vote. A votes yes in round 1. B votes no in round 3. Votes arrive immediately. Compare unanimity with a rule that one yes is sufficient. Close the case as soon as the result is determined. Show the state at each round and identify any discretionary decisions.
 
-> 请用 org-context-modeling 给咨询牵头单位生成一张决策卡，模拟它在 9 时的第一次对外行动。E1 设计院刚报来一项 12 万元的变更，请今天答复。E2 造价单位预计两小时后给出复核意见。R1 牵头单位有权签批不超过 10 万元的变更，超限须报业主，允许标明待复核后先报。R2 当日未答复由牵头单位承担扣款。再把授权上限单独改成 15 万元，比较哪些行动变得可行。两种情景都没有执行回执。
+Unanimity yields a rejection in round 3. One yes yields approval in round 1. The votes are given, so aggregation needs no model calls. Letting the secretary decide whether to seek outside advice while waiting introduces a discretionary choice.
 
-自检时关注两个区别。上限提高使自行签批成为可行选项，但无法证明牵头单位会选择签批。上报仅表示提交申请，后续处理仍需等待业主的回执。
+## Keep inference small
 
-## 用少量真实记录检验
+Read the skill once during design. For each live choice, send only the actor's goal, event, relevant facts, constraints, and options. Keep history in the environment. Log calls and tokens separately for setup and decisions.
 
-1. 从变更单、往来函件或会议纪要中抽取事件。用早期项目开发，整项留出其他项目作测试。把当时可见资料和事后记录分开保存。用后者标注第一项可核验的行动及接收方。若记录只有最终批复，就只检验批复，不能据此标注首个动作。
-2. 比较简单规则、普通角色提示、通用情境建模和本技能。通用组也先建情境再决策，但不给组织专用的检查项。各组使用相同事实和选项，模型组固定模型、调用预算与重复次数，另记建卡成本。各组独立运行。
-3. 分别给各组 0、5、20 条历史示例，在同一批留出事件上比较。主指标为行动和接收方同时命中的比例，按项目分组报告不确定性。另看少见行动、原始越权率与拦截后的执行结果。固定使用同一套执行规则。
-4. 预先约定可接受误差。若本技能用 5 条历史示例即可达到通用情境建模用 20 条时的表现，才有理由进一步检验节省样本的幅度。无观测记录时可测试规则与流程，无法估计现实准确率。
+## Evaluate
 
-仅在独立的决策调用中传入冻结的卡，才可检验信息隔离。同一聊天里先展示全部资料再生成答案只适合演示。
+Change one mechanism at a time. To compare methods, match language, evidence, model, and budget. Hold out whole organizations or later periods. Score action and recipient jointly, then check routing and delay. Separate proposed actions from enforced outcomes. Synthetic cases test logic. Real records are needed to assess predictive accuracy.
 
-## 方法来源
+## Foundations
 
-- [Qin 等](https://digitalcommons.mtu.edu/michigantech-p2/2725/)提供情境构造和验证思路。[Zhen 等](https://aclanthology.org/2026.findings-emnlp.1306/)将情境抽样与行为生成分开。
-- [Levitt 的 VDT](https://www.jorgdesign.net/article/download/6345/6048)启发了对任务依赖、信息缺口和异常上报的处理。组织的层级、权限、信息、程序、激励与反馈按 ODD+O 的思路取舍。
-- [GROVE](https://arxiv.org/abs/2604.09874)利用历史事件预测组织决策。这里关注历史稀少时，制度资料还能提供多少帮助。
+[Galbraith](https://doi.org/10.1287/inte.4.3.28) on information processing, [Sah and Stiglitz](https://www.nber.org/papers/w1334) on decision structures, [Zhen et al.](https://aclanthology.org/2026.findings-emnlp.1306/) on context sampling, and [Qin et al.](https://digitalcommons.mtu.edu/michigantech-p2/2725/) on evaluation.
+
+[Original guide and low-data protocol](https://github.com/GitHub-Again/org-context-modeling/tree/1d002dbad13e1140bed4f6e23e58d30d6d51be23)
