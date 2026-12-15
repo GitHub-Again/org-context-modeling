@@ -1,29 +1,55 @@
 # Organizational Context Modeling
 
-Build and test models of decisions within and across organizations. Start with an observable action, specify who knows and controls what, then simulate only the choices that require judgment.
+How can the same people, with the same information, make a different collective decision? This skill helps researchers turn organizational rules, interviews and sparse records into a simulation design. It connects what each role can see and do to an observable outcome such as approval, referral or delay.
+
+Start with the organization as one actor. Model internal roles only when their information, goals or authority could change the outcome or its timing. Keep documented procedures, observed practice and modeling assumptions separate.
 
 ## Install
 
-Set the source to `GitHub-Again/org-context-modeling`, directory `skills`, and select **org-context-modeling**. For a local install copy the entire [skill directory](skills/org-context-modeling), including references and scripts. The evaluator needs Python 3.9+ and no extra packages.
+In AgentSociety Market, use `GitHub-Again/org-context-modeling` as the source, `skills` as the directory and `org-context-modeling` as the Claude Code skill. For a local project, copy the complete [skill folder](skills/org-context-modeling) to `.claude/skills/org-context-modeling/`, including `references/` and `scripts/`.
 
-Use the [main skill](skills/org-context-modeling/SKILL.md) once during design. A simulation runtime such as AgentSociety still needs to implement the rules and pass each actor its own input. Keep reference documents out of actor calls. Use code for deterministic events and at most one model call per discretionary decision.
+## Try one decision
 
-## Example
+> /org-context-modeling A two-member committee receives a yes vote at step 1 and a no vote at step 3. Votes are final and arrive immediately. Compare a one-vote threshold with unanimity. Close the case as soon as the outcome is certain. Show the decision, closing step and number of model calls for each rule.
 
-> /org-context-modeling Compare a committee requiring two yes votes with one requiring a single yes. A votes yes at step 1. B votes no at step 3. Votes arrive immediately. Close each case when the result is determined. Show only state changes and decision calls.
+| Approval rule | Decision | Closing step | Model calls for decisions |
+|---|---|---:|---:|
+| One yes vote | Approve | 1 | 0 |
+| Both votes required | Reject | 3 | 0 |
 
-The first rule yields rejection at step 3. The second yields approval at step 1. No vote needs to be generated. To study discretion, let the secretary choose whether to seek clarification while waiting.
+The votes are fixed, so code can resolve both cases. To study judgment, give the secretary a choice between requesting missing evidence today and waiting for a scheduled update. Show the secretary the deadline and the cost of asking. Keep future votes hidden.
 
-## Modules
+## Design a simulation
 
-| Load when needed | Question |
+The [entry point](skills/org-context-modeling/SKILL.md) loads guidance by task. Ask for a decision card with the role, trigger, visible facts, constraints and options. The actor returns a proposed action, recipient and supporting evidence IDs.
+
+| Module | Design question |
 |---|---|
-| [Context](skills/org-context-modeling/references/context.md) | What evidence can the actor use now? |
-| [Structure](skills/org-context-modeling/references/structure.md) | How do local choices become binding decisions? |
-| [Memory](skills/org-context-modeling/references/memory.md) | What persists after a handover or feedback? |
-| [Coordination](skills/org-context-modeling/references/coordination.md) | What creates delay or triggers escalation? |
-| [Validation](skills/org-context-modeling/references/validation.md) | Do distributions, relationships and actions match? |
+| [Context](skills/org-context-modeling/references/context.md) | Which facts were available to this role at the time? |
+| [Structure](skills/org-context-modeling/references/structure.md) | Who can propose, decide or veto? |
+| [Memory](skills/org-context-modeling/references/memory.md) | What survives a handover, and when does feedback change a routine? |
+| [Coordination](skills/org-context-modeling/references/coordination.md) | How do queues, capacity and message delivery affect timing? |
+| [Validation](skills/org-context-modeling/references/validation.md) | Which predictions can be checked against independent observations? |
 
-[Evaluate CSV traces](skills/org-context-modeling/scripts/evaluate.py) locally. The [worked example](skills/org-context-modeling/references/validation.md) shows how a perfect distributional match can hide two wrong decisions. Test fidelity, validity, robustness and consistency separately. Never use evaluation labels when constructing actor contexts.
+Implement the rules and event sequence in a runtime such as AgentSociety. Use code for fixed procedures and at most one model call per discretionary choice. Record the proposal before applying rules, then log the executed action and wait. Keep full manuals and histories outside actor prompts.
 
-For comparisons, retain the [compact dynamic skill](skills/org-context-dynamics/SKILL.md) or [original single-decision baseline](https://github.com/GitHub-Again/org-context-modeling/tree/1d002dbad13e1140bed4f6e23e58d30d6d51be23/skills/org-context-modeling). Match language, evidence, model and budget before attributing differences to architecture.
+## Evaluate a run
+
+Save the two [example CSVs](skills/org-context-modeling/references/validation.md) in the skill folder. From there, run the [offline evaluator](skills/org-context-modeling/scripts/evaluate.py) with Python 3.9+ and no extra packages.
+
+```sh
+python3 scripts/evaluate.py run.csv --observed observed.csv --positive refer
+```
+
+The synthetic example matches the overall referral rate exactly but gets both individual decisions wrong. Inspect action and recipient matches alongside aggregate scores. The evaluator separates model proposals from rule decisions and reports execution agreement, waiting time errors and token use.
+
+For a benchmark, compare **direct prompting**, **Context Modeling** and **Organizational Context Modeling** on the same held-out cases. Match the model, language, available evidence and budget. Score discretionary proposals on four dimensions adapted from [Zhen et al., section 5](https://aclanthology.org/2026.findings-emnlp.1306.pdf#page=5).
+
+| Dimension | Test |
+|---|---|
+| Fidelity | Do simulated action frequencies match observations? |
+| Validity | Does a preselected factor predict the action as strongly and in the same direction? |
+| Robustness | Does the same case receive the same action after equivalent rewording? |
+| Consistency | Do independent runs produce similar action distributions? |
+
+Without observed decisions, you can still test robustness and consistency. Synthetic records alone cannot establish empirical accuracy.
